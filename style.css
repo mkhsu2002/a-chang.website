@@ -313,3 +313,23 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
   .market-intro .actions { gap:12px; }
   .market-intro .button { padding-inline:12px; gap:8px; }
 }
+
+.proposal { max-width:1060px; background:#edf1e6; margin-bottom:64px; scroll-margin-top:16px; }
+.proposal fieldset { padding:0; border:none; min-width:0; margin:36px 0; }
+.proposal legend { font-size:1.3rem; font-weight:700; color:var(--green); padding:0 0 14px; }
+.proposal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 24px; }
+.proposal .wide { grid-column:1/-1; }
+.proposal label { font-weight:600; }
+.proposal :is(input:not([type=checkbox]),select,textarea) {
+ display:block; width:100%; min-width:0; margin-top:5px; border:1px solid #899e8c; border-radius:5px;
+ padding:10px 12px; font-weight:400; font-family:inherit; font-size:1rem; line-height:1.65; background:white; color:var(--green);
+}
+.proposal textarea { resize:vertical; }
+.proposal .permission { display:flex; gap:10px; margin-bottom:10px; }
+.permission input { width:20px; height:20px; accent-color:var(--green); flex-shrink:0; }
+.proposal button { border:0; cursor:pointer; }
+.proposal button:disabled { opacity:.65; cursor:wait; }
+.proposal [role=status]:not(:empty) { margin:24px 0; font-weight:700; color:var(--green); }
+.proposal .draft { border-top:1px solid #95a991; padding-top:18px; overflow-wrap:anywhere; }
+.proposal .draft p { margin:16px 0; }
+@media (max-width:700px) { .proposal-grid { grid-template-columns:1fr; } }

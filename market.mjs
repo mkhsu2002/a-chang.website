@@ -1,3 +1,4 @@
+import {proposalForm} from './proposal.mjs';
 export function marketPage(cta) {
   return {
     title: '阿昌 × ICareU嚴選公益商店｜概念商店企劃｜阿昌清潔庇護工場',
@@ -8,7 +9,7 @@ export function marketPage(cta) {
           <span class="kicker">概念商店企劃　／　籌備中・店名暫定</span>
           <h1>阿昌 × ICareU<br><em>嚴選公益商店</em></h1>
           <p>一包工場夥伴親手包裝的紙巾、一袋農會的米、一罐小農的果醬。我們想把這些日常會用完、也願意再買的好物，放進同一個購物籃。</p>
-          <div class="actions">${cta('洽談合作','/contact/')}<a class="button text" href="#selection">看選品構想 ↓</a></div>
+          <div class="actions"><a class="button primary" href="#proposal">商品合作提報 ↓</a><a class="button text" href="#selection">看選品構想 ↓</a></div>
         </div>
         <img src="/assets/market.svg" width="640" height="540" loading="eager" fetchpriority="high" alt="購物袋旁放著工場紙巾、稻穗、柑橘與鮮魚的概念插畫">
       </section>
@@ -33,6 +34,7 @@ export function marketPage(cta) {
           <dt>電子商務</dt><dd>規劃線上選購與團體訂單服務，依商品特性標示到貨時間、運送溫層與配送範圍。</dd>
         </dl>
       </section>
+      ${proposalForm()}
       <section class="section contact-strip"><div><span class="kicker">合作洽詢</span><h2>你想推薦好物，或為團隊採購？</h2>
         <p>歡迎帶著商品介紹、供貨規格，或採購數量與預計交期來聊聊。<br>公益商店尚未開放訂購，開幕時間與正式品項將於<a class="underlink" href="/news/">最新消息</a>公布。</p>
       </div>${cta('聯絡阿昌','/contact/')}</section>

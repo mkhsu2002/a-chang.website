@@ -38,3 +38,78 @@ if (filters) {
   filters.hidden = false;
   filterArticles();
 }
+
+const proposal = document.querySelector('#proposal form');
+if (proposal) {
+  const status = proposal.querySelector('[role=status]');
+  const draft = proposal.querySelector('.draft');
+  const preview = draft.querySelector('textarea');
+  const submit = proposal.querySelector('[type=submit]');
+  const {key, recipient} = proposal.dataset;
+  const fields = proposal.querySelectorAll('fieldset [name]');
+  proposal.hidden = false;
+  proposal.addEventListener('input', event => {
+    event.target.setCustomValidity('');
+    draft.hidden = true;
+    status.textContent = '';
+  });
+  draft.querySelector('button').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(preview.value);
+      status.textContent = '已複製，請貼到郵件中並寄出。';
+    } catch {
+      preview.select();
+      status.textContent = '請手動複製已選取的提報內容。';
+    }
+  });
+  proposal.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled || proposal.elements.botcheck.checked) return;
+    for (const field of fields) {
+      if (field.required && !field.value.trim()) {
+        field.setCustomValidity('請填寫此欄位。');
+        field.reportValidity();
+        return;
+      }
+    }
+    const body = Array.from(fields, field => {
+      const label = field.labels[0].firstChild.textContent.replace('（選填）','');
+      return label + '：' + (field.value.trim() || '未填寫');
+    }).join('\r\n');
+    const values = new FormData(proposal);
+    const subject = '【公益商店商品提報】' + values.get('brand') + '｜' + values.get('product');
+    if (key) {
+      const controls = proposal.querySelectorAll('fieldset, .permission input, [type=submit]');
+      controls.forEach(el => el.disabled = true);
+      draft.hidden = true;
+      status.textContent = '正在送出，請稍候…';
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      try {
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'},
+          signal:controller.signal,
+          body:JSON.stringify({access_key:key,subject,name:values.get('contact'),email:values.get('email'),message:body})
+        });
+        if (!response.ok || (await response.json()).success !== true) throw new Error('Submission not confirmed');
+        status.textContent = '提報已送出，謝謝你的分享！';
+        proposal.reset();
+        status.focus();
+        return;
+      } catch {
+        status.textContent = '無法確認送出結果。資料已保留，可改用下方信箱寄送。';
+      } finally {
+        clearTimeout(timer);
+        controls.forEach(el => el.disabled = false);
+      }
+    } else {
+      status.textContent = '提報內容已整理好，尚未寄出。請選擇寄信方式。';
+    }
+    const query = 'subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    draft.querySelector('[data-mail]').href = 'mailto:' + recipient + '?' + query;
+    draft.querySelector('[data-gmail]').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(recipient) + '&' + query.replace('subject=', 'su=');
+    preview.value = body;
+    draft.hidden = false;
+    status.focus();
+  });
+}
