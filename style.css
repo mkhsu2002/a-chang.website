@@ -278,3 +278,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
   .reading { padding-top:24px; }
   .filters input { flex-basis:180px; }
 }
+
+.reading figure { margin: 28px 0; }
+.reading figure img { max-height: none; width: 100%; }
+.reading figcaption { margin-top: 10px; color: var(--muted); font-size: .92rem; line-height: 1.7; }
+.entry-photo img[src^="/assets/news/"] { object-fit: contain; }

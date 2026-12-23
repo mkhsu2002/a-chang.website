@@ -48,6 +48,14 @@ for (const route of [...routes, '/404.html']) {
     const article = graph.find(x=>x['@type']===type);
     if (post.sourceUrl) {
       assert.equal(article.isBasedOn,post.sourceUrl);
+      assert.equal(article.author.name,post.author);
+      assert.equal(article.author['@type'],'Person');
+      assert(html.includes(post.byline));
+      assert.equal((html.match(/<figure>/g)||[]).length, post.photos.length);
+      for (const photo of post.photos) assert(html.includes(`src="/assets/${photo.file}"`));
+      for (const text of [...post.body,...post.photos.map(photo=>photo.caption)]) {
+        assert(html.includes(text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')));
+      }
       assert(fs.readFileSync('dist/press/index.html','utf8').includes(`href="${route}"`),route);
       for (const page of [html,fs.readFileSync('dist/press/index.html','utf8')]) {
         assert.equal(page.split(`href="${post.sourceUrl.replaceAll('&','&amp;')}"`).length,2,post.sourceUrl);

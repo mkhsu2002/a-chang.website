@@ -21,7 +21,11 @@ const products=[
 
 fs.rmSync(out,{recursive:true,force:true}); fs.mkdirSync(out,{recursive:true});
 const nav=[['/','首頁'],['/about/','認識阿昌'],['/products/','公益紙品'],['/services/','清潔服務'],['/impact/','關懷行動'],['/stories/','長輩故事'],['/blog/',sections.blog.name],['/news/',sections.news.name],['/press/','媒體紀錄'],['/faq/','常見問題'],['/contact/','聯絡我們'],['https://esg-letter.icareu.tw/','ESG 感謝函']];
-const dimensions = { 'products/9112987.jpg':[850,850], 'products/11077921.jpg':[850,850], 'work.jpg':[768,1024], 'community.jpg':[300,300], 'clean.jpg':[700,418], 'elder.jpg':[700,382], 'product.jpg':[500,500] };
+const dimensions = {
+ 'news/5655267-1.jpg':[800,600], 'news/5655267-2.jpg':[800,600],
+ 'news/5666519-1.jpg':[800,600],
+ 'news/9957009-1.jpg':[930,1240], 'news/9957009-2.jpg':[800,1066],
+ 'products/9112987.jpg':[850,850], 'products/11077921.jpg':[850,850], 'work.jpg':[768,1024], 'community.jpg':[300,300], 'clean.jpg':[700,418], 'elder.jpg':[700,382], 'product.jpg':[500,500] };
 const image=(file,alt,extra='')=>`<img src="/assets/${file}" alt="${alt}" width="${dimensions[file][0]}" height="${dimensions[file][1]}" decoding="async" ${extra.includes('loading=')?'':'loading="lazy"'} ${extra}>`;
 const cta=(label,href,kind='primary')=>`<a class="button ${kind}" href="${href}">${label}<span aria-hidden="true">↗</span></a>`;
 const org={"@context":"https://schema.org","@type":"Organization","@id":`${root}/#organization`,name:'阿昌清潔庇護工場',url:root,description:'位於苗栗的清潔庇護工場，透過清潔服務與公益衛生紙包裝支持身心障礙者就業，並關懷獨居長輩。',telephone:'+886-37-370996',address:{'@type':'PostalAddress',streetAddress:'福麗里國華路1121號',addressLocality:'苗栗市',addressRegion:'苗栗縣',addressCountry:'TW'},logo:`${root}/assets/logo.jpg`};
@@ -47,7 +51,7 @@ const pressCards = reports.sort((a,b) => (b.date ?? '').localeCompare(a.date ?? 
   }
   const local = localReports.get(url);
   const published = date ? `<time datetime="${date}">${date}</time> · ` : '';
-  return `<article><span>${published}${esc(source)}</span><h2>${esc(title)}</h2>${summary ? `<p>${esc(summary)}</p>` : ''}${local ? `<a href="${local}">閱讀站內摘要 →</a>　` : ''}<a href="${esc(link.href)}" target="_blank" rel="noopener noreferrer">閱讀原始報導 ↗</a></article>`;
+  return `<article><span>${published}${esc(source)}</span><h2>${esc(title)}</h2>${summary ? `<p>${esc(summary)}</p>` : ''}${local ? `<a href="${local}">閱讀站內全文 →</a>　` : ''}<a href="${esc(link.href)}" target="_blank" rel="noopener noreferrer">閱讀原始報導 ↗</a></article>`;
 }).join('');
 const pages={
  '/':{title:'阿昌清潔庇護工場｜讓一份日常採購，支持一份工作',desc:'認識苗栗阿昌清潔庇護工場。透過公益衛生紙、清潔服務與獨居長輩關懷，讓身心障礙者有工作及參與社區的機會。',body:`

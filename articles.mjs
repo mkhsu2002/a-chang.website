@@ -21,7 +21,14 @@ export function articlePages({root, dimensions, image, revision, reports}) {
     assert([a.title,a.description,a.author,a.category,a.alt].every(filled) && Object.hasOwn(dimensions,a.cover), path);
     assert(validDate(a.published) && (a.updated === undefined || (validDate(a.updated) && a.updated >= a.published)), path);
     assert(Array.isArray(a.tags) && a.tags.every(filled), path);
-    assert(Array.isArray(a.body) && a.body.length && a.body.every(pair => Array.isArray(pair) && pair.length === 2 && pair.every(filled)), path);
+    assert(Array.isArray(a.body) && a.body.length, path);
+    if (a.sourceUrl) {
+      assert(filled(a.byline) && a.body.every(filled), path);
+      assert(Array.isArray(a.photos) && a.photos[0]?.file === a.cover, path);
+      assert(a.photos.every(p => Object.hasOwn(dimensions,p.file) && filled(p.caption) && filled(p.alt)), path);
+    } else {
+      assert(a.body.every(pair => Array.isArray(pair) && pair.length === 2 && pair.every(filled)), path);
+    }
     assert(Array.isArray(a.links) && a.links.every(([label,url]) => filled(label) && /^(\/[^/\\]|https:\/\/)/.test(url)), path);
   }
   posts.sort((a,b) => b.published.localeCompare(a.published));
@@ -47,11 +54,28 @@ export function articlePages({root, dimensions, image, revision, reports}) {
     for (const a of list) {
       const url = root + pathFor(a);
       const report = a.sourceUrl && reports.find(r => r.url === a.sourceUrl);
-      assert(a.sourceUrl === undefined || report, `Unknown press source: ${a.sourceUrl}`);
+      assert(a.sourceUrl === undefined || (report && validDate(report.date) && filled(report.time) && report.title === a.title), `Unknown press source: ${a.sourceUrl}`);
+      const modified = a.updated ?? a.published;
+      const figure = (photo, index) => `<figure>
+        ${image(photo.file,esc(photo.alt),index === 0 ? 'loading="eager" fetchpriority="high"' : '')}
+        <figcaption>${esc(photo.caption)}</figcaption>
+      </figure>`;
+      const content = report ? `
+        <p class="byline">${esc(report.source.split('／')[0])}　${esc(a.byline)}</p>
+        <p class="byline">原刊 ${time(report.date)} ${esc(report.time)}　本站轉載 ${time(a.published)}</p>
+        <a class="underlink" href="${esc(report.url)}" target="_blank" rel="noopener noreferrer">閱讀${esc(report.source.split('／')[0])}原文 ↗</a>
+        </header>
+        ${figure(a.photos[0],0)}
+        ${a.body.map(p => `<p>${esc(p)}</p>`).join('')}
+        ${a.photos.slice(1).map(p => figure(p,1)).join('')}` : `
+        <p class="byline">${esc(a.author)}　發布 ${time(a.published)}${a.updated ? '　更新 '+time(modified) : ''}</p>
+        <p class="lead">${esc(a.description)}</p></header>
+        ${image(a.cover,esc(a.alt),'loading="eager" fetchpriority="high"')}
+        ${a.body.map(([h,p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}`;
       const cover = root + '/assets/' + a.cover + '?v=' + revision('assets/'+a.cover);
       const [width,height] = dimensions[a.cover];
       const related = list.filter(b => b !== a).slice(0,2);
-      const modified = a.updated ?? a.published;
+
       pages[pathFor(a)] = {
         parent:base, heading:a.title, title:`${a.title}｜${section.name}｜阿昌清潔庇護工場`, desc:a.description,
         share:{cover,width,height,alt:a.alt}, lastmod:modified,
@@ -60,17 +84,12 @@ export function articlePages({root, dimensions, image, revision, reports}) {
           '@context':'https://schema.org','@type':key === 'blog' ? 'BlogPosting' : 'NewsArticle',
           '@id':url+'#article',url,mainEntityOfPage:{'@id':url+'#webpage'},inLanguage:'zh-TW',
           isBasedOn:a.sourceUrl,headline:a.title,description:a.description,image:cover,articleSection:a.category,keywords:a.tags,
-          datePublished:a.published,dateModified:modified,author:{'@type':'Organization',name:a.author,url:root+'/'},
+          datePublished:a.published,dateModified:modified,author:report ? {'@type':'Person',name:a.author} : {'@type':'Organization',name:a.author,url:root+'/'},
           publisher:{'@id':root+'/#organization'}
         },
         body:`<article class="reading">
           <header><span class="kicker">${section.label}　·　${esc(a.category)}</span><h1>${esc(a.title)}</h1>
-          <p class="byline">${esc(a.author)}　發布 ${time(a.published)}${a.updated ? '　更新 '+time(modified) : ''}</p>
-          ${report ? `<p class="byline">報導出處　${esc(report.source)}${report.date ? '　'+time(report.date) : ''}<br><a class="underlink" href="${esc(report.url)}" target="_blank" rel="noopener noreferrer">閱讀原文〈${esc(report.title)}〉 ↗</a></p>` : ''}
-          <p class="lead">${esc(a.description)}</p></header>
-          ${image(a.cover,esc(a.alt),'loading="eager" fetchpriority="high"')}
-          ${report ? `<p class="byline">圖／工場官網資料照，非媒體原圖</p>` : ''}
-          ${a.body.map(([h,p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}
+          ${content}
           <p class="topics">${a.tags.map(t => '#'+esc(t)).join('　')}</p>
           ${a.links.length ? `<h2>資料來源與相關連結</h2>${a.links.map(([label,href])=>`<a class="underlink" href="${esc(href)}">${esc(label)} ↗</a>`).join('')}` : ''}
           <nav aria-label="延伸閱讀"><h2>延伸閱讀</h2>${related.map(b=>`<a href="${pathFor(b)}">${esc(b.title)} →</a>`).join('')}
