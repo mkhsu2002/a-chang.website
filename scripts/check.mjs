@@ -46,6 +46,12 @@ for (const route of [...routes, '/404.html']) {
     const post = articles.get(route);
     const type = post.section === 'blog' ? 'BlogPosting' : 'NewsArticle';
     const article = graph.find(x=>x['@type']===type);
+    if (post.sourceUrl) {
+      assert.equal(article.isBasedOn,post.sourceUrl);
+      for (const page of [html,fs.readFileSync('dist/press/index.html','utf8')]) {
+        assert.equal(page.split(`href="${post.sourceUrl.replaceAll('&','&amp;')}"`).length,2,post.sourceUrl);
+      }
+    }
     assert.equal(article.headline,post.title);
     assert.equal(article.description,post.description);
     assert.equal(article.datePublished,post.published);

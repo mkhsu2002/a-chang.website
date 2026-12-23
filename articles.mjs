@@ -11,7 +11,7 @@ const validDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.par
 const time = d => `<time datetime="${d}">${d.replaceAll('-', '.')}</time>`;
 const pathFor = post => `/${post.section}/${post.slug}/`;
 
-export function articlePages({root, dimensions, image, revision}) {
+export function articlePages({root, dimensions, image, revision, reports}) {
   const posts = JSON.parse(fs.readFileSync('articles.json','utf8'));
   const paths = new Set();
   for (const a of posts) {
@@ -46,6 +46,8 @@ export function articlePages({root, dimensions, image, revision}) {
     };
     for (const a of list) {
       const url = root + pathFor(a);
+      const report = a.sourceUrl && reports.find(r => r.url === a.sourceUrl);
+      assert(a.sourceUrl === undefined || report, `Unknown press source: ${a.sourceUrl}`);
       const cover = root + '/assets/' + a.cover + '?v=' + revision('assets/'+a.cover);
       const [width,height] = dimensions[a.cover];
       const related = list.filter(b => b !== a).slice(0,2);
@@ -57,13 +59,14 @@ export function articlePages({root, dimensions, image, revision}) {
         schema:{
           '@context':'https://schema.org','@type':key === 'blog' ? 'BlogPosting' : 'NewsArticle',
           '@id':url+'#article',url,mainEntityOfPage:{'@id':url+'#webpage'},inLanguage:'zh-TW',
-          headline:a.title,description:a.description,image:cover,articleSection:a.category,keywords:a.tags,
+          isBasedOn:a.sourceUrl,headline:a.title,description:a.description,image:cover,articleSection:a.category,keywords:a.tags,
           datePublished:a.published,dateModified:modified,author:{'@type':'Organization',name:a.author,url:root+'/'},
           publisher:{'@id':root+'/#organization'}
         },
         body:`<article class="reading">
           <header><span class="kicker">${section.label}　·　${esc(a.category)}</span><h1>${esc(a.title)}</h1>
           <p class="byline">${esc(a.author)}　發布 ${time(a.published)}${a.updated ? '　更新 '+time(modified) : ''}</p>
+          ${report ? `<p class="byline">報導出處　${esc(report.source)}${report.date ? '　'+time(report.date) : ''}<br><a class="underlink" href="${esc(report.url)}" target="_blank" rel="noopener noreferrer">閱讀原文〈${esc(report.title)}〉 ↗</a></p>` : ''}
           <p class="lead">${esc(a.description)}</p></header>
           ${image(a.cover,esc(a.alt),'loading="eager" fetchpriority="high"')}
           ${a.body.map(([h,p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}
