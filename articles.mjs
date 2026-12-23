@@ -69,6 +69,7 @@ export function articlePages({root, dimensions, image, revision, reports}) {
           ${report ? `<p class="byline">報導出處　${esc(report.source)}${report.date ? '　'+time(report.date) : ''}<br><a class="underlink" href="${esc(report.url)}" target="_blank" rel="noopener noreferrer">閱讀原文〈${esc(report.title)}〉 ↗</a></p>` : ''}
           <p class="lead">${esc(a.description)}</p></header>
           ${image(a.cover,esc(a.alt),'loading="eager" fetchpriority="high"')}
+          ${report ? `<p class="byline">圖／工場官網資料照，非媒體原圖</p>` : ''}
           ${a.body.map(([h,p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}
           <p class="topics">${a.tags.map(t => '#'+esc(t)).join('　')}</p>
           ${a.links.length ? `<h2>資料來源與相關連結</h2>${a.links.map(([label,href])=>`<a class="underlink" href="${esc(href)}">${esc(label)} ↗</a>`).join('')}` : ''}

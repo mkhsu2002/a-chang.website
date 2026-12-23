@@ -10,18 +10,6 @@ const ogRevision = revision('assets/og.jpg');
 const out = 'dist';
 const stories = JSON.parse(fs.readFileSync('stories.json','utf8'));
 const reports = JSON.parse(fs.readFileSync('press.json','utf8'));
-const reportUrls = new Set();
-const pressCards = reports.sort((a,b) => (b.date ?? '').localeCompare(a.date ?? '')).map(({date,source,title,summary,url}) => {
-  const link = new URL(url);
-  if (link.protocol !== 'https:' || reportUrls.has(link.href)) throw new Error(`Invalid or duplicate press URL: ${url}`);
-  reportUrls.add(link.href);
-  if (!source?.trim() || !title?.trim()) throw new Error(`Missing press source or title: ${url}`);
-  if (date !== undefined && (!/^\d{4}(-\d{2}-\d{2})?$/.test(date) || !Number.isFinite(Date.parse(date)) || !new Date(date).toISOString().startsWith(date))) {
-    throw new Error(`Invalid press date: ${date}`);
-  }
-  const published = date ? `<time datetime="${date}">${date}</time> · ` : '';
-  return `<article><span>${published}${esc(source)}</span><h2>${esc(title)}</h2>${summary ? `<p>${esc(summary)}</p>` : ''}<a href="${esc(link.href)}" target="_blank" rel="noopener noreferrer">閱讀原始報導 ↗</a></article>`;
-}).join('');
 const products=[
  {name:'公益抽取衛生紙',pack:'64 包／箱',use:'居家日常・辦公室',id:'5682878'},
  {name:'環保抽取衛生紙',pack:'72 入／箱',use:'居家日常・辦公室',id:'11078509'},
@@ -44,6 +32,23 @@ const faq=[
  ['阿昌提供哪些工作與服務？','工場網站介紹庇護員工的衛生紙包裝與居家清潔訓練，也分享協助獨居長輩整理居家的行動。個別服務範圍與檔期請直接向工場確認。'],
  ['購買衛生紙如何支持工場？','原站說明紙品包裝提供庇護員工工作與訓練機會；部分專案也連結獨居長輩居家清潔。各產品的回饋方式請以該商品當期公告為準。']
 ];
+const journals = articlePages({root,dimensions,image,revision,reports});
+const localReports = new Map(Object.entries(journals)
+  .filter(([,page]) => page.schema.isBasedOn)
+  .map(([route,page]) => [page.schema.isBasedOn,route]));
+const reportUrls = new Set();
+const pressCards = reports.sort((a,b) => (b.date ?? '').localeCompare(a.date ?? '')).map(({date,source,title,summary,url}) => {
+  const link = new URL(url);
+  if (link.protocol !== 'https:' || reportUrls.has(link.href)) throw new Error(`Invalid or duplicate press URL: ${url}`);
+  reportUrls.add(link.href);
+  if (!source?.trim() || !title?.trim()) throw new Error(`Missing press source or title: ${url}`);
+  if (date !== undefined && (!/^\d{4}(-\d{2}-\d{2})?$/.test(date) || !Number.isFinite(Date.parse(date)) || !new Date(date).toISOString().startsWith(date))) {
+    throw new Error(`Invalid press date: ${date}`);
+  }
+  const local = localReports.get(url);
+  const published = date ? `<time datetime="${date}">${date}</time> · ` : '';
+  return `<article><span>${published}${esc(source)}</span><h2>${esc(title)}</h2>${summary ? `<p>${esc(summary)}</p>` : ''}${local ? `<a href="${local}">閱讀站內摘要 →</a>　` : ''}<a href="${esc(link.href)}" target="_blank" rel="noopener noreferrer">閱讀原始報導 ↗</a></article>`;
+}).join('');
 const pages={
  '/':{title:'阿昌清潔庇護工場｜讓一份日常採購，支持一份工作',desc:'認識苗栗阿昌清潔庇護工場。透過公益衛生紙、清潔服務與獨居長輩關懷，讓身心障礙者有工作及參與社區的機會。',body:`
  <section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="dot"></span> 苗栗・清潔庇護工場</div><h1>讓一份日常採購，<br><em>支持一份工作。</em></h1><p>從衛生紙包裝到清潔服務，阿昌陪伴庇護員工練習技能、參與工作，也把這份力量帶進獨居長輩的家。</p><div class="actions">${cta('認識阿昌','/about/')}${cta('選購公益紙品','/products/','text')}</div><div class="hero-note"><span>一份工作</span><span>一個更有尊嚴的日常</span></div></div><div class="hero-visual">${image('work.jpg','阿昌清潔庇護工場的工作紀實','fetchpriority="high" loading="eager"')}<div class="photo-caption">在日常工作中，一起累積改變的力量。</div></div></section>
@@ -65,7 +70,7 @@ const pages={
 ].map(([id,title,desc])=>`<article class="media-card"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer"><div class="media-thumb"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="${title}影片縮圖" width="480" height="360" loading="lazy" decoding="async"><span class="play-icon" aria-hidden="true">▶</span></div><div class="media-copy"><span class="kicker">ICAREU 嚴選 · 影片紀錄</span><h3>${title}</h3><p>${desc}</p><span class="card-link">在 YouTube 觀看 ↗</span></div></a></article>`).join('')}</div><p class="source-note">影像來源：<a class="underlink" href="https://www.icareushop.com.tw/page/csr_kol" target="_blank" rel="noopener noreferrer">ICAREU 嚴選「生活微公益」專頁</a>。歷史影像為當時紀錄，現行合作方式請洽工場。</p></section><section class="section press-list">${pressCards}</section>`},
  '/faq/':{title:'常見問題｜購買、合作與清潔服務｜阿昌清潔庇護工場',desc:'阿昌清潔庇護工場常見問題：工場地址、如何購買公益衛生紙、企業合作與清潔服務洽詢方式。',body:`<section class="page-hero"><span class="kicker">QUESTIONS & ANSWERS</span><h1>常見問題</h1><p>購買、合作與拜訪資訊，可以從這裡開始了解。</p></section><section class="section faq-list">${faq.map(([q,a])=>`<details><summary>${q}<span aria-hidden="true">＋</span></summary><p>${a}</p></details>`).join('')}</section><section class="section contact-strip"><div><h2>還有其他想了解的事？</h2><p>歡迎直接聯絡工場，由團隊回覆實際安排。</p></div>${cta('聯絡我們','/contact/')}</section>`},
  '/contact/':{title:'聯絡阿昌｜地址、電話與合作洽詢｜阿昌清潔庇護工場',desc:'阿昌清潔庇護工場位於苗栗市福麗里國華路1121號。電話 037-370996。洽詢企業採購、清潔服務與參訪合作。',body:`<section class="page-hero"><span class="kicker">GET IN TOUCH</span><h1>一起聊聊，<br><em>可以怎麼合作。</em></h1><p>企業採購、清潔服務、參訪與其他合作需求，歡迎直接來電。請先說明需求與預計時程。</p></section><section class="section contact-grid"><div class="contact-card"><span class="kicker">CALL US</span><h2>聯絡專線</h2><p><a class="contact-link" href="tel:+88637370996">037-370996 ↗</a></p><p>拜訪前請先來電確認接待時間。</p></div><div class="contact-card"><span class="kicker">VISIT US</span><h2>工場地址</h2><p>苗栗縣苗栗市福麗里國華路1121號</p><p><a class="underlink" href="https://www.google.com/maps/search/?api=1&query=%E8%8B%97%E6%A0%97%E7%B8%A3%E8%8B%97%E6%A0%97%E5%B8%82%E7%A6%8F%E9%BA%97%E9%87%8C%E5%9C%8B%E8%8F%AF%E8%B7%AF1121%E8%99%9F" target="_blank" rel="noopener noreferrer">開啟地圖 ↗</a></p></div></section><section class="section light-panel"><span class="kicker">BEFORE YOU CALL</span><h2>讓我們更快了解您的需求。</h2><p>洽詢時可以先準備採購數量、清潔地點、預計日期或合作構想。工場會依現況確認可行安排。</p><p class="fine">統一編號：72463373。來訪時間與服務安排，請先致電工場確認。</p></section>`},
- ...articlePages({root,dimensions,image,revision,reports})
+ ...journals
 };
 function page(url,p){const canonical=root+url;const active=nav.find(x=>x[0]===(p.parent||url))?.[1]||'找不到頁面';
 const crumbs=url==='/'?[]:[{name:'首頁',item:root+'/'},...(p.parent?[{name:active,item:root+p.parent}]:[]),{name:p.heading||active,item:canonical}];

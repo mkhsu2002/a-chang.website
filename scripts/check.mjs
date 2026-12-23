@@ -48,6 +48,7 @@ for (const route of [...routes, '/404.html']) {
     const article = graph.find(x=>x['@type']===type);
     if (post.sourceUrl) {
       assert.equal(article.isBasedOn,post.sourceUrl);
+      assert(fs.readFileSync('dist/press/index.html','utf8').includes(`href="${route}"`),route);
       for (const page of [html,fs.readFileSync('dist/press/index.html','utf8')]) {
         assert.equal(page.split(`href="${post.sourceUrl.replaceAll('&','&amp;')}"`).length,2,post.sourceUrl);
       }
