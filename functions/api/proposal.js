@@ -1,4 +1,3 @@
-const to = 'mkhsu2002@gmail.com';
 const origin = 'https://a-chang.org';
 const fields = [
   ['brand', '單位或品牌名稱', 70],
@@ -35,16 +34,14 @@ function format(data) {
   }
   if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+$/i.test(data.email)) return null;
   return {
-    to, from:'proposal@a-chang.org', reply_to:data.email,
+    replyTo:data.email,
     subject:'【公益商店商品提報】' + data.brand + '｜' + data.product,
     text:lines.join('\n')
   };
 }
 
 export async function onRequest({request, env}) {
-  const account = env.EMAIL_ACCOUNT_ID;
-  const token = env.EMAIL_SEND_TOKEN;
-  const enabled = new URL(request.url).origin === origin && /^[a-f0-9]{32}$/i.test(account) && !!token;
+  const enabled = new URL(request.url).origin === origin && !!env.PROPOSAL_MAIL;
   if (request.method === 'GET') return json(200, {enabled});
   if (request.method !== 'POST') return json(405);
   if (request.headers.get('Origin') !== origin) return json(403);
@@ -55,16 +52,10 @@ export async function onRequest({request, env}) {
   const message = format(await request.json().catch(() => null));
   if (!message) return json(400);
   try {
-    const res = await fetch('https://api.cloudflare.com/client/v4/accounts/' + account + '/email/sending/send', {
-      method:'POST', redirect:'error',
-      headers:{Authorization:'Bearer ' + token,'Content-Type':'application/json'},
-      body:JSON.stringify(message)
+    const res = await env.PROPOSAL_MAIL.fetch('https://proposal-mail.internal/send', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(message)
     });
-    if (!res.ok) return json(502);
-    const {success,result} = await res.json();
-    if (!success || !result?.message_id) return json(502);
-    if (result.delivered?.includes(to)) return json(200,{success:true});
-    if (result.queued?.includes(to)) return json(202,{success:true,queued:true});
+    if (res.status === 202) return json(202,{success:true,queued:true});
   } catch {
     // Do not log form contents, credentials or provider responses.
   }

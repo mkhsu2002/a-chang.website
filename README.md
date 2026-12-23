@@ -27,16 +27,21 @@ Cloudflare Pages 建置指令為 `npm run build`，輸出目錄為 `dist`。CSS�
 
 ## 商品合作提報
 
-[商品合作提報](https://a-chang.org/market/#proposal) 由 `proposal.mjs` 產生，`public/site.js` 以同源請求連接 `functions/api/proposal.js`。只有正式網域的 `/api/proposal` 啟用寄信。GET 僅回報設定是否齊備。POST 驗證表單後由伺服器呼叫 Cloudflare Email Sending REST API，固定寄到 mkhsu2002@gmail.com，回覆地址為提報人信箱。未設定時提供手動寄信，寄送失敗則保留填答供重試。網站不建立提報資料庫。
+[商品合作提報](https://a-chang.org/market/#proposal) 由 `proposal.mjs` 產生，`public/site.js` 以同源請求連接 `functions/api/proposal.js`。只有正式網域的 `/api/proposal` 啟用寄信。GET 僅回報設定是否齊備。POST 驗證表單後透過私有 Worker 呼叫 Cloudflare Email Service，固定寄到 mkhsu2002@gmail.com，回覆地址為提報人信箱。未設定時提供手動寄信，寄送失敗則保留填答供重試。網站不建立提報資料庫。
 
 ### Cloudflare 正式環境設定
 
-1. 在 Email Service → Email Sending 啟用 a-chang.org，確認寄件 DNS 與現有郵件設定相容。保留既有 MX。寄件地址為 proposal@a-chang.org。
-2. 在 Email Routing → Destination Addresses 確認收件信箱已驗證。若未驗證，新增該地址並由收件人點擊驗證信。
-3. 在 Pages 專案 a-chang-website 的 Production → Variables and Secrets 設定 `EMAIL_ACCOUNT_ID` 為帳戶 ID、`EMAIL_SEND_TOKEN` 為僅限該帳戶寄信權限的加密 Secret。不要將管理權杖用於網站或提交憑證。重新部署後以測試資料核對收件。已排隊不代表已到信。
-4. `npm run build` 包含模擬寄送測試，不會真的寄信。靜態預覽只啟用手動寄信。
+1. 寄件網域為 `notify.a-chang.org`，保留主網域既有的郵件設定。收件地址須在 Cloudflare Email Service 完成驗證。
+2. 私有 Worker `a-chang-proposal-mail` 以 `EMAIL` 綁定限制寄件人與收件人，不開放 workers.dev 或預覽網址。修改 Worker 後另執行 `npx wrangler deploy --config workers/wrangler.jsonc`，GitHub 的 Pages 建置只負責網站部分。
+3. Pages 專案 `a-chang-website` 的 Production 使用 Service Binding `PROPOSAL_MAIL` 指向上述 Worker。網站無需存放 Cloudflare API 管理權杖。設定變更後須重新部署 Pages。
+4. `npm run build` 模擬寄信，不會實際寄出。正式環境回傳 202 代表 Cloudflare 已接受郵件，收件匣狀態需另行確認。
 
 ## 階段紀錄
+
+### 2026-12-24 公益商店問卷串接私有寄信服務
+
+- 已確認收件人驗證狀態與寄件子網域 DNS，並綁定正式站及私有寄信 Worker。
+- 建置測試涵蓋來源與欄位驗證、固定收件人、回覆地址、郵件接受和失敗備援。
 
 ### 2026-12-24 Cloudflare 原生提報寄信
 
