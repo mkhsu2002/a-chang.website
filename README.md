@@ -13,7 +13,7 @@ npm run check
 npm run dev
 ```
 
-`build` 輸出 11  個固定頁面及每篇文章的獨立頁面、404、sitemap、robots 及靜態資產到 `dist/`。`check` 檢查唯一標題與摘要、canonical、JSON-LD、FAQ 內容一致性、六款產品、22 則故事、圖片尺寸與站內連結。`dev` 在 http://localhost:4173 提供預覽。
+`build` 輸出 12 個固定頁面及每篇文章的獨立頁面、404、sitemap、robots 及靜態資產到 `dist/`。`check` 檢查唯一標題與摘要、canonical、JSON-LD、FAQ 內容一致性、六款產品、22 則故事、圖片尺寸與站內連結。`dev` 在 http://localhost:4173 提供預覽。
 
 Cloudflare Pages 建置指令為 `npm run build`，輸出目錄為 `dist`。CSS、互動腳本及 OG URL 帶內容雜湊，避免改版後沿用舊資產快取。
 
@@ -26,6 +26,12 @@ Cloudflare Pages 建置指令為 `npm run build`，輸出目錄為 `dist`。CSS�
 每完成一個階段，依 `AGENTS.md` 更新本文件、執行建置與相關測試，通過後立即提交並推送至 GitHub `main`。Cloudflare Pages 的 Git 整合會觸發正式部署。推送後核對遠端提交與正式站內容。
 
 ## 階段紀錄
+
+### 2026-12-24 公益商店企劃
+
+- 新增 `/market/`「阿昌 × ICareU嚴選公益商店」暫名企劃，從主選單、首頁公益紙品區及頁尾進入。現階段僅介紹選品構想與合作方式，尚未開放訂購。
+- `market.mjs` 管理企劃文字，`assets/market.svg` 為原創概念插畫。店名、合作名單、開幕與販售資訊確認後再更新。
+- 建置通過 19 個公開頁面與 404 頁檢查，驗證 320 至 1440 像素八種視窗寬度、手機導覽、選品區跳轉與合作洽詢。
 
 ### 2026-12-24 三篇新聞授權轉載
 

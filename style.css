@@ -283,3 +283,33 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .reading figure img { max-height: none; width: 100%; }
 .reading figcaption { margin-top: 10px; color: var(--muted); font-size: .92rem; line-height: 1.7; }
 .entry-photo img[src^="/assets/news/"] { object-fit: contain; }
+
+/* 公益商店企劃 */
+@media (min-width:1200px) and (max-width:1350px) {
+  .site-header nav { gap: 10px; }
+  .site-header nav a { font-size: .82rem; }
+}
+.market-intro, .market-plan { display:grid; grid-template-columns: 1fr 1fr; align-items:center; gap:clamp(32px,5vw,80px); }
+.market-intro { padding-top:36px; }
+.market-intro h1 { margin-bottom:24px; line-height:1.28; }
+.market-intro em { color:#55763b; }
+.market-intro p { font-size:1.12rem; line-height:2; }
+.market h2 { margin-bottom:20px; }
+.market-selection { background:#e9efdf; }
+.market-selection .section > p { max-width:39em; }
+.market .three-grid { gap:clamp(22px,4vw,58px); margin-top:44px; }
+.market .three-grid > div { border-top:1px solid #93a781; padding-top:24px; }
+.market .three-grid span { font-weight:700; color:#536b39; font-size:.9rem; }
+.market h3 { font-size:1.6rem; margin:12px 0; }
+.market-plan dl { margin:0; }
+.market-plan dt { color:var(--accent); font-weight:700; font-size:1.2rem; }
+.market-plan dd { margin:6px 0 20px; color:var(--muted); }
+.market-plan dd:last-child, .market .three-grid p { margin-bottom:0; }
+.market .contact-strip a.underlink { color:white; padding:0 4px; }
+@media (max-width:767px) {
+  .market-intro, .market-plan { grid-template-columns:1fr; }
+  .market-intro h1 { font-size:clamp(1.85rem,8vw,3rem); }
+  .market-intro p { font-size:1rem; }
+  .market-intro .actions { gap:12px; }
+  .market-intro .button { padding-inline:12px; gap:8px; }
+}

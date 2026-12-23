@@ -2,7 +2,7 @@ import {origin} from '../site-config.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-const routes = ['/', '/about/', '/products/', '/services/', '/impact/', '/stories/', '/press/', '/faq/', '/contact/'];
+const routes = ['/', '/about/', '/products/', '/market/', '/services/', '/impact/', '/stories/', '/press/', '/faq/', '/contact/'];
 const posts = JSON.parse(fs.readFileSync('articles.json','utf8'));
 const articles = new Map(posts.map(a => [`/${a.section}/${a.slug}/`, a]));
 routes.push('/blog/', '/news/', ...articles.keys());
@@ -70,6 +70,10 @@ for (const route of [...routes, '/404.html']) {
     assert(html.includes('property="og:type" content="article"'));
     assert(article.image.startsWith(origin+'/assets/'+post.cover+'?v='));
     for (const key of ['og:image','twitter:image']) assert(html.includes(`"${key}" content="${article.image}"`));
+  }
+  assert(html.includes('href="/market/"'), 'market navigation');
+  if (route === '/market/') {
+    for (const item of ['籌備中','庇護工場','農會與漁會','在地小農','嚴選品牌','通路代理','電子商務','id="selection"','尚未開放訂購']) assert(html.includes(item),item);
   }
   if (route === '/faq/') {
     const faq = graph.find(x => x['@type'] === 'FAQPage');
