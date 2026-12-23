@@ -1,18 +1,13 @@
 const recipient = 'mkhsu2002@gmail.com';
 
 export function proposalForm() {
-  // Web3Forms issues public form identifiers. Never put mailbox credentials here.
-  const key = process.env.WEB3FORMS_ACCESS_KEY?.trim() || '';
-  if (key && !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(key)) {
-    throw new Error('Expected a public Web3Forms form access key');
-  }
   return `<section id="proposal" class="section proposal" aria-labelledby="proposal-heading">
     <span class="kicker">公益商店　／　合作問卷</span>
     <h2 id="proposal-heading">商品合作提報</h2>
     <p>歡迎庇護工場、農漁會、小農與品牌夥伴推薦商品。請先介紹一款代表商品，讓我們了解它的特色與供貨方式。</p>
     <p>除標示「選填」外皆為必填。資料僅供評估合作與聯繫使用，請勿填寫身分證字號或銀行資料。</p>
     <noscript>請啟用 JavaScript 填寫問卷，或直接來信 <a class="underlink" href="mailto:${recipient}">${recipient}</a>。</noscript>
-    <form hidden method="post" data-key="${key}" data-recipient="${recipient}">
+    <form hidden method="post" action="/api/proposal" data-recipient="${recipient}">
       <fieldset><legend>01　提報單位</legend>
         <div class="proposal-grid">
           <label>單位或品牌名稱<input name="brand" autocomplete="organization" maxlength="70" required></label>
@@ -34,9 +29,9 @@ export function proposalForm() {
         </div>
       </fieldset>
       <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="permission"><input type="checkbox" name="consent" required>我同意${key ? '透過 Web3Forms 傳送上述資料，並由' : ''}公益商店籌備團隊使用上述資料評估合作並與我聯絡。</label>
-      <p>${key ? '送出後將由系統轉寄至合作信箱。' : '下一步會整理好提報內容。請開啟信箱，確認後按「寄出」才算完成。'}</p>
-      <button class="button primary" type="submit">${key ? '送出商品提報' : '確認提報內容'} →</button>
+      <label class="permission"><input type="checkbox" name="consent" required>我同意公益商店籌備團隊使用上述資料評估合作並與我聯絡。</label>
+      <p data-delivery>請確認提報內容，再開啟信箱按「寄出」完成提報。</p>
+      <button class="button primary" type="submit">確認提報內容 →</button>
       <p role="status" tabindex="-1"></p>
       <div class="draft" hidden>
         <p>收件人　<strong>${recipient}</strong></p>

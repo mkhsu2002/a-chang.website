@@ -45,9 +45,18 @@ if (proposal) {
   const draft = proposal.querySelector('.draft');
   const preview = draft.querySelector('textarea');
   const submit = proposal.querySelector('[type=submit]');
-  const {key, recipient} = proposal.dataset;
+  const {recipient} = proposal.dataset;
   const fields = proposal.querySelectorAll('fieldset [name]');
+  let automatic = false;
   proposal.hidden = false;
+  fetch(proposal.action, {cache:'no-store'})
+    .then(response => response.ok ? response.json() : null)
+    .then(config => {
+      if (config?.enabled !== true || !draft.hidden) return;
+      automatic = true;
+      proposal.querySelector('[data-delivery]').textContent = '送出後，官網會將提報內容寄到合作信箱。';
+      submit.textContent = '送出商品提報 →';
+    }).catch(() => { /* Keep the manual option when offline. */ });
   proposal.addEventListener('input', event => {
     event.target.setCustomValidity('');
     draft.hidden = true;
@@ -78,7 +87,7 @@ if (proposal) {
     }).join('\r\n');
     const values = new FormData(proposal);
     const subject = '【公益商店商品提報】' + values.get('brand') + '｜' + values.get('product');
-    if (key) {
+    if (automatic) {
       const controls = proposal.querySelectorAll('fieldset, .permission input, [type=submit]');
       controls.forEach(el => el.disabled = true);
       draft.hidden = true;
@@ -86,13 +95,13 @@ if (proposal) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 20000);
       try {
-        const response = await fetch('https://api.web3forms.com/submit', {
+        const response = await fetch(proposal.action, {
           method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'},
           signal:controller.signal,
-          body:JSON.stringify({access_key:key,subject,name:values.get('contact'),email:values.get('email'),message:body})
+          body:JSON.stringify(Object.fromEntries(values))
         });
         if (!response.ok || (await response.json()).success !== true) throw new Error('Submission not confirmed');
-        status.textContent = '提報已送出，謝謝你的分享！';
+        status.textContent = response.status === 202 ? '已收到提報，郵件排程寄送中。' : '提報已送出，謝謝你的分享！';
         proposal.reset();
         status.focus();
         return;

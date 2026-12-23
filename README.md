@@ -1,6 +1,6 @@
 # 阿昌清潔庇護工場網站
 
-獨立靜態網站，部署於 Cloudflare Pages，無後端、資料庫或執行階段套件。
+網站部署於 Cloudflare Pages，商品合作問卷使用 Pages Functions 和 Cloudflare Email Service。
 
 - 正式站：https://a-chang.org/
 - GitHub：`main`；Cloudflare Pages 專案：`a-chang-website`
@@ -27,11 +27,22 @@ Cloudflare Pages 建置指令為 `npm run build`，輸出目錄為 `dist`。CSS�
 
 ## 商品合作提報
 
-`/market/#proposal` 的問卷由 `proposal.mjs` 產生，`public/site.js` 處理寄信。未設定寄信服務時，填表人確認內容後可選 Gmail、預設信箱或複製內容自行寄出。網站不會保存提報，也無法判斷草稿是否寄出。
+[商品合作提報](https://a-chang.org/market/#proposal) 由 `proposal.mjs` 產生，`public/site.js` 以同源請求連接 `functions/api/proposal.js`。只有正式網域的 `/api/proposal` 啟用寄信。GET 僅回報設定是否齊備。POST 驗證表單後由伺服器呼叫 Cloudflare Email Sending REST API，固定寄到 mkhsu2002@gmail.com，回覆地址為提報人信箱。未設定時提供手動寄信，寄送失敗則保留填答供重試。網站不建立提報資料庫。
 
-要開啟自動轉寄，用指定收件信箱在 Web3Forms 驗證表單，將該表單的公開 Access Key 設為 Cloudflare Pages 正式環境的建置變數 `WEB3FORMS_ACCESS_KEY`，重新部署。此值會出現在網頁中，請勿填入私人金鑰或郵件密碼。啟用後表單會告知使用者資料將透過 Web3Forms 傳送。服務未確認接收時，保留填答並提供手動寄信選項。正式啟用後以測試資料核對實際收件與回覆地址。
+### Cloudflare 正式環境設定
+
+1. 在 Email Service → Email Sending 啟用 a-chang.org，確認寄件 DNS 與現有郵件設定相容。保留既有 MX。寄件地址為 proposal@a-chang.org。
+2. 在 Email Routing → Destination Addresses 確認收件信箱已驗證。若未驗證，新增該地址並由收件人點擊驗證信。
+3. 在 Pages 專案 a-chang-website 的 Production → Variables and Secrets 設定 `EMAIL_ACCOUNT_ID` 為帳戶 ID、`EMAIL_SEND_TOKEN` 為僅限該帳戶寄信權限的加密 Secret。不要將管理權杖用於網站或提交憑證。重新部署後以測試資料核對收件。已排隊不代表已到信。
+4. `npm run build` 包含模擬寄送測試，不會真的寄信。靜態預覽只啟用手動寄信。
 
 ## 階段紀錄
+
+### 2026-12-24 Cloudflare 原生提報寄信
+
+- 移除外部表單服務，新增 Pages Function 和固定收件人，驗證來源、欄位、同意與防垃圾欄位。
+- 已測試未設定、拒絕無效請求、送達、排隊、抑制寄送及退信。正式寄送待 Cloudflare 帳戶設定與收件驗證。
+
 
 ### 2026-12-24 商品合作提報問卷
 

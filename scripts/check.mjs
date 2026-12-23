@@ -76,7 +76,7 @@ for (const route of [...routes, '/404.html']) {
     assert(html.includes('href="#proposal"') && html.includes('id="proposal"'));
     assert(html.includes('data-recipient="mkhsu2002@gmail.com"'));
     assert(html.includes('name="consent" required') && html.includes('type="email" name="email"'));
-    assert(html.includes(process.env.WEB3FORMS_ACCESS_KEY?.trim() ? '送出商品提報' : '確認提報內容'));
+    assert(html.includes('action="/api/proposal"'));
     for (const item of ['籌備中','庇護工場','農會與漁會','在地小農','嚴選品牌','通路代理','電子商務','id="selection"','尚未開放訂購']) assert(html.includes(item),item);
   }
   if (route === '/faq/') {
