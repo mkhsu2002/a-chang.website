@@ -1,8 +1,12 @@
+import {origin} from '../site-config.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 const routes = ['/', '/about/', '/products/', '/services/', '/impact/', '/stories/', '/press/', '/faq/', '/contact/'];
-const origin = new URL(process.env.SITE_URL || 'https://a-chang-website.pages.dev').origin;
+const posts = JSON.parse(fs.readFileSync('articles.json','utf8'));
+const articles = new Map(posts.map(a => [`/${a.section}/${a.slug}/`, a]));
+routes.push('/blog/', '/news/', ...articles.keys());
+if (!process.env.SITE_URL || process.env.CF_PAGES_BRANCH === 'main') assert.equal(origin,'https://a-chang.org');
 const titles = new Set();
 const descriptions = new Set();
 for (const route of [...routes, '/404.html']) {
@@ -13,8 +17,12 @@ for (const route of [...routes, '/404.html']) {
   assert(!descriptions.has(description), `duplicate description: ${route}`); descriptions.add(description);
   assert.equal((html.match(/<h1[ >]/g) || []).length, 1, `one H1: ${route}`);
   assert(html.includes(`rel="canonical" href="${origin}${route}"`), `canonical: ${route}`);
-  assert(html.includes('og:image:width" content="1200"'), 'OG width');
-  assert(html.includes('og:image:height" content="630"'), 'OG height');
+  assert(html.includes(`property="og:url" content="${origin}${route}"`));
+  assert(html.includes('href="/blog/"') && html.includes('href="/news/"'));
+  if (!articles.has(route)) {
+    assert(html.includes('og:image:width" content="1200"'), 'OG width');
+    assert(html.includes('og:image:height" content="630"'), 'OG height');
+  }
   assert(html.includes('twitter:image"'), 'Twitter image');
   assert(!html.includes('href="#"'), `placeholder link: ${route}`);
   for (const [, tag] of html.matchAll(/<(img\b[^>]+)>/g)) {
@@ -28,6 +36,26 @@ for (const route of [...routes, '/404.html']) {
   }
   const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   assert(graph.some(x => ['WebPage','AboutPage','ContactPage','CollectionPage'].includes(x['@type'])), 'page entity');
+  if (route === '/blog/' || route === '/news/') {
+    const items = graph.find(x=>x['@type']==='ItemList').itemListElement;
+    const expected = [...articles.keys()].filter(url=>url.startsWith(route));
+    assert.deepEqual(items.map(item=>item.url).sort(), expected.map(url=>origin+url).sort());
+    for (const url of expected) assert(html.includes(`href="${url}"`));
+  }
+  if (articles.has(route)) {
+    const post = articles.get(route);
+    const type = post.section === 'blog' ? 'BlogPosting' : 'NewsArticle';
+    const article = graph.find(x=>x['@type']===type);
+    assert.equal(article.headline,post.title);
+    assert.equal(article.description,post.description);
+    assert.equal(article.datePublished,post.published);
+    assert.equal(article.dateModified,post.updated ?? post.published);
+    assert.equal(article.mainEntityOfPage['@id'],origin+route+'#webpage');
+    assert.equal(graph.find(x=>x['@type']==='BreadcrumbList').itemListElement.length,3);
+    assert(html.includes('property="og:type" content="article"'));
+    assert(article.image.startsWith(origin+'/assets/'+post.cover+'?v='));
+    for (const key of ['og:image','twitter:image']) assert(html.includes(`"${key}" content="${article.image}"`));
+  }
   if (route === '/faq/') {
     const faq = graph.find(x => x['@type'] === 'FAQPage');
     assert.equal(faq.mainEntity.length, (html.match(/<details>/g)||[]).length);
@@ -44,6 +72,7 @@ for (const route of [...routes, '/404.html']) {
 const sitemap = fs.readFileSync('dist/sitemap.xml','utf8');
 assert.equal((sitemap.match(/<loc>/g)||[]).length, routes.length);
 for (const route of routes) assert(sitemap.includes(`<loc>${origin}${route}</loc>`));
+for (const [route,a] of articles) assert(sitemap.includes(`<loc>${origin}${route}</loc><lastmod>${a.updated ?? a.published}</lastmod>`));
 assert(!sitemap.includes('404.html'));
 assert(fs.readFileSync('dist/robots.txt','utf8').includes(`${origin}/sitemap.xml`));
 console.log(`Validated ${routes.length} pages + 404: metadata, schema, FAQ, products, stories, image attributes and local links.`);

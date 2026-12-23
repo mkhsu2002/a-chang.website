@@ -250,3 +250,31 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* 公益專欄與最新消息 */
+.filters:not([hidden]) { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:28px; color:var(--muted); }
+.filters input, .filters select { min-width:0; max-width:100%; padding:9px 14px; background:white; color:var(--green); font:inherit; border:1px solid #a4b2aa; border-radius:5px; }
+.filters input { flex:1 1 240px; max-width:420px; }
+.entries { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; }
+.entry { background:white; border:1px solid #e1e5da; }
+.entry a { display:flex; flex-direction:column; height:100%; }
+.entry a:hover h2, .reading nav a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:5px; }
+.entry-photo { background:#eef0e8; }
+.entry-photo img { width:100%; aspect-ratio:2/1; object-fit:cover; }
+.entry-photo img[src$="product.jpg"] { object-fit:contain; background:white; }
+.entry h2, .reading h2 { font-size:clamp(1.3rem,2vw,1.65rem); margin-bottom:14px; }
+.entry strong { margin-top:auto; color:var(--accent); }
+.reading { max-width:850px; margin:auto; padding:44px var(--gutter) 80px; font-size:1.08rem; }
+.reading h1 { font-size:clamp(1.9rem,4vw,3rem); margin-bottom:16px; }
+.reading .byline, .reading .topics { font-size:.93rem; color:var(--muted); }
+.reading p { line-height:2; color:#30483f; }
+.reading .lead { margin:32px 0; padding-left:20px; border-left:4px solid #ed8b37; font-size:1.16rem; }
+.reading img { margin:auto; max-height:480px; object-fit:contain; }
+.reading h2 { margin-top:40px; }
+.reading a { display:block; width:fit-content; padding:8px 0; color:var(--green); font-weight:600; }
+.reading nav { border-top:1px solid #ccd5cc; margin-top:36px; }
+@media (max-width: 760px) {
+  .entries { grid-template-columns:1fr; }
+  .reading { padding-top:24px; }
+  .filters input { flex-basis:180px; }
+}

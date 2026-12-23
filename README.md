@@ -2,9 +2,8 @@
 
 獨立靜態網站，部署於 Cloudflare Pages，無後端、資料庫或執行階段套件。
 
-- 新站：https://a-chang-website.pages.dev/
+- 正式站：https://a-chang.org/
 - GitHub：`main`；Cloudflare Pages 專案：`a-chang-website`
-- 2026-09-22 查核：`a-chang.org` 仍為舊 WordPress，不代表本 repo 已部署到該網域。`a-chang.website` 是 repo 名稱，目前未解析為網站。
 
 ## 本地開發與檢查
 
@@ -14,17 +13,36 @@ npm run check
 npm run dev
 ```
 
-`build` 輸出九個公開頁面、404、sitemap、robots 及靜態資產到 `dist/`。`check` 檢查唯一標題與摘要、canonical、JSON-LD、FAQ 內容一致性、六款產品、22 則故事、圖片尺寸與站內連結。`dev` 在 http://localhost:4173 提供預覽。
+`build` 輸出 11  個固定頁面及每篇文章的獨立頁面、404、sitemap、robots 及靜態資產到 `dist/`。`check` 檢查唯一標題與摘要、canonical、JSON-LD、FAQ 內容一致性、六款產品、22 則故事、圖片尺寸與站內連結。`dev` 在 http://localhost:4173 提供預覽。
 
 Cloudflare Pages 建置指令為 `npm run build`，輸出目錄為 `dist`。CSS、互動腳本及 OG URL 帶內容雜湊，避免改版後沿用舊資產快取。
 
 ## 網域與發布
 
-`SITE_URL` 預設為實際提供新版網站的 `https://a-chang-website.pages.dev`。canonical、OG URL/圖片、組織與頁面 schema、robots 及 sitemap 共用此來源，不指向尚未切換的舊站。
+`site-config.mjs` 預設使用 `https://a-chang.org`。Cloudflare Pages 的 main 分支固定使用正式網域，其他環境可用 `SITE_URL` 指定 HTTPS 網域。canonical、OG、Twitter、JSON-LD、robots 及 sitemap 共用同一來源。
 
-正式切換 `a-chang.org` 時，須先完成 Cloudflare 自訂網域及 DNS，設定 `SITE_URL=https://a-chang.org` 後重新建置；同步驗證 HTTPS、九頁、OG 圖、sitemap、robots、舊網址 301 與不存在頁面 404，再向 Search Console 提交新 sitemap。新舊站網址的轉址亦需一併確認，不可只修改 canonical。
+部署後確認正式站文章可讀、分享圖可載入、Sitemap 與 robots 網域正確，另查驗舊網址 301 和不存在頁面 404。DNS、www 轉址與 Search Console 需由平台管理。
 
-本 repo 沒有 GitHub Actions 或 cron。Cloudflare Git 整合發布狀態以 GitHub `Cloudflare Pages` check 與公開 readback 為準。後續如調整 Cloudflare build watch paths，只納入 `build.mjs`、`style.css`、`stories.json`、`assets/**`、`public/**`、`package.json` 與 `scripts/**`；README/docs-only 更新不應觸發正式建置。此次未更動平台上的 watch paths 設定；純文件紀錄使用 Cloudflare 官方 `[CF-Pages-Skip]` commit 前綴略過建置。
+每完成一個階段，依 `AGENTS.md` 更新本文件、執行建置與相關測試，通過後立即提交並推送至 GitHub `main`。Cloudflare Pages 的 Git 整合會觸發正式部署。推送後核對遠端提交與正式站內容。
+
+## 階段紀錄
+
+### 2026-12-24 公益專欄與新聞看板
+
+- 新增 `/blog/`、`/news/`、分類搜尋與四篇獨立文章，保留既有故事與媒體紀錄。
+- 統一正式網域，新增逐篇分享資訊、結構化資料與 Sitemap 更新日期。
+- 本機建置通過 15 個公開頁面及 404 頁檢查，已測試七種視窗寬度、導覽、分類與搜尋。
+
+## 發布公益專欄與最新消息
+
+在 `articles.json` 複製一筆文章，編輯後執行 `npm run build`。清單中的所有文章都會輸出，沒有排程或草稿機制。
+
+- `section` 選 `blog` 或 `news`，`slug` 使用小寫英文、數字和連字號，組成 `/{section}/{slug}/`。發布後請保留網址。
+- `title` 和 `description` 分別作為標題與摘要。`category` 為分類，`tags` 為標籤陣列。分類與搜尋選項會自動更新。
+- `author` 填署名機構。`published` 為本站刊登日期，改稿可另填 `updated`，均用 YYYY-MM-DD。歷史事件日期寫在標題或內文。清單依刊登日期由新到舊排列，同日依檔案順序。
+- `cover` 填 assets 下的 JPEG 檔名，`alt` 描述照片。新增圖片時同步登錄 `build.mjs` 的 dimensions 原始寬高。
+- `body` 每節填 `["小標題", "段落文字"]`，內容為純文字。`links` 每筆填 `["連結名稱", "站內絕對路徑或 HTTPS 網址"]`。
+- `articles.mjs` 自動產生列表、內頁、延伸閱讀、BlogPosting 或 NewsArticle。文章更新日期會同步寫入 sitemap 的 lastmod。
 
 ## 內容與版型
 
@@ -49,7 +67,7 @@ Cloudflare Pages 建置指令為 `npm run build`，輸出目錄為 `dist`。CSS�
 - Organization / WebSite / WebPage（含 AboutPage、ContactPage、CollectionPage）/ BreadcrumbList；商品使用 ItemList。
 - FAQ HTML 與 FAQPage 由同一份資料產生，影片日期與長度依 YouTube 實際頁面查核。
 - SEO/GEO/AEO 以可讀內容、來源、明確組織與聯絡資訊、可抓取頁面與一致資料為主；不保證排名、AI 引用或 FAQ rich result。
-- OG 為實際 JPEG 1200 × 630，提供尺寸、類型與替代文字。圖片有更新時內容雜湊亦會更新。
+- 一般頁面使用 1200 × 630 JPEG 分享圖，單篇文章使用各自的封面，提供尺寸、類型與替代文字。圖片有更新時內容雜湊亦會更新。
 - 真正的 `404.html` 防止 Cloudflare Pages 對錯誤網址回傳首頁形成 soft 404。
 
 ## 歷史內容限制

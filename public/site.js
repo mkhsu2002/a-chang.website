@@ -17,3 +17,24 @@ document.addEventListener('focusin', event => { if (!event.target.closest('.site
 mobile.addEventListener('change', () => setMenu(false));
 // The unenhanced navigation stays visible when JavaScript is unavailable.
 document.documentElement.classList.add('js');
+
+const filters = document.querySelector('.filters');
+if (filters) {
+  const category = filters.querySelector('select');
+  const search = filters.querySelector('input');
+  const entries = [...document.querySelectorAll('.entry')];
+  function filterArticles() {
+    const query = search.value.trim().toLowerCase();
+    let count = 0;
+    for (const entry of entries) {
+      const matches = !category.value || entry.dataset.category === category.value;
+      entry.hidden = !matches || !(entry.textContent + ' ' + entry.dataset.tags).toLowerCase().includes(query);
+      if (!entry.hidden) count++;
+    }
+    filters.querySelector('[role=status]').textContent = count ? `共 ${count} 篇` : '找不到文章，請試試其他分類或關鍵字。';
+  }
+  category.addEventListener('change', filterArticles);
+  search.addEventListener('input', filterArticles);
+  filters.hidden = false;
+  filterArticles();
+}
